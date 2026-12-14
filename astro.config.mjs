@@ -23,7 +23,7 @@ export default defineConfig({
       // Search Console marcaría como "URL enviada no encontrada".
       filter: (page) => {
         const path = new URL(page).pathname.replace(/\/$/, '');
-        return !path.startsWith('/countdown') && !path.startsWith('/juego') && !path.endsWith('/stats');
+        return !path.startsWith('/countdown') && !path.startsWith('/juego') && !path.startsWith('/150') && !path.startsWith('/propuestas') && !path.endsWith('/stats');
       },
       changefreq: 'monthly',
       priority: 0.7,
