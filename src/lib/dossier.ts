@@ -32,7 +32,39 @@ export interface Lead {
   style?: string;
   goal?: string;      // qué buscan: fechas, producir su evento o solo técnica
   links?: string;
+  // 20/12: presupuesto orientativo del cliente (tramos del formulario)
+  budget?: string;
+  // 20/12: condiciones de contratación de artistas (/artistas)
+  fee?: string;       // caché neto que pide el artista (sin IVA)
+  travel?: string;    // si el caché incluye el desplazamiento
+  sound?: string;     // si llevan sonido propio
+  video?: string;     // enlace a un vídeo en directo (obligatorio)
+  adult?: boolean;    // declara ser mayor de 18
+  terms?: boolean;    // acepta las condiciones de contratación
 }
+
+// ── Prioridad de cada contacto (20/12) ──
+// A: merece respuesta el mismo día. B: normal. C: poco encaje (se responde
+// cuando haya hueco). Artista: va al catálogo, sin urgencia.
+// Se calcula solo con lo que el cliente marcó; no adivina nada.
+export type Prioridad = "A" | "B" | "C" | "Artista";
+const BUDGET_ORDER = ["Menos de 1.000 €", "1.000–3.000 €", "3.000–10.000 €", "Más de 10.000 €"];
+export function prioridad(lead: Lead): Prioridad {
+  if (lead.clientType === "artista") return "Artista";
+  const b = BUDGET_ORDER.indexOf(lead.budget || "");
+  const grande = ["700–1.500", "Más de 1.500"].includes(lead.capacity);
+  const mediano = lead.capacity === "300–700";
+  const institucional = ["ayuntamiento", "sala", "promotor", "marca"].includes(lead.clientType);
+  if (b >= 2 || grande || (lead.clientType === "ayuntamiento" && (mediano || b >= 1))) return "A";
+  if (b === 0 && !institucional) return "C";
+  return "B";
+}
+export const PRIORIDAD_TXT: Record<Prioridad, string> = {
+  A: "🔥 Prioridad A · responder hoy",
+  B: "Prioridad B · responder en 24–48 h",
+  C: "Prioridad C · poco encaje (presupuesto bajo)",
+  Artista: "Artista · al catálogo",
+};
 
 // Etiquetas legibles de "¿Quién eres?" (compartidas por email, Telegram y prompts).
 export const CLIENT_TYPES: Record<string, string> = {
@@ -145,6 +177,7 @@ function leadLines(lead: Lead): string[] {
     `- Municipio o recinto: ${lead.location || nd}`,
     `- Fecha aproximada: ${lead.date || nd}`,
     `- Aforo estimado: ${lead.capacity || nd}`,
+    `- Presupuesto orientativo: ${lead.budget || nd}`,
     `- Mensaje: ${lead.consulta || nd}`,
   ];
 }

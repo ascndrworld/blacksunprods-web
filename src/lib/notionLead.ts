@@ -1,4 +1,4 @@
-import { clientTypeLabel, type Lead } from "./dossier";
+import { clientTypeLabel, prioridad, PRIORIDAD_TXT, type Lead } from "./dossier";
 
 // Alta de cada lead del formulario en Notion → «🤝 Clientes y oportunidades»
 // (el centro de mando de Frank). Entra con Fase «Por contactar» y
@@ -44,9 +44,9 @@ function zona(location: string): string | null {
 const text = (s: string) => [{ type: "text", text: { content: s.slice(0, 1900) } }];
 const para = (s: string) => ({ object: "block", type: "paragraph", paragraph: { rich_text: text(s) } });
 
-function hoyMadrid(): string {
+function hoyMadrid(dias = 0): string {
   // AAAA-MM-DD en hora de España (en Vercel el reloj va en UTC).
-  return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Madrid" }).format(new Date());
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Madrid" }).format(new Date(Date.now() + dias * 86400000));
 }
 
 
@@ -127,6 +127,10 @@ async function createNotionArtist(lead: Lead, token: string): Promise<string | n
     `Contacto: ${lead.name}`,
     lead.style && `Estilo escrito: ${lead.style}`,
     `Qué buscan: ${lead.goal || "no indicado"}`,
+    lead.fee && `Caché neto: ${lead.fee}${lead.travel ? ` · desplazamiento: ${lead.travel}` : ""}`,
+    lead.sound && `Sonido propio: ${lead.sound}`,
+    lead.video && `Vídeo en directo: ${lead.video}`,
+    lead.terms && `Condiciones de contratación aceptadas en la web (mayor de 18)`,
     `Mensaje: ${lead.consulta || "sin mensaje"}`,
   ].filter(Boolean).join("\n");
 
@@ -144,7 +148,11 @@ async function createNotionArtist(lead: Lead, token: string): Promise<string | n
   const z = zonaArtista(lead.location);
   if (z) properties.Zona = { select: { name: z } };
   if (lead.eventType) properties.Formato = { rich_text: text(lead.eventType) };
-  if (lead.links) properties.Enlaces = { rich_text: text(lead.links) };
+  if (lead.links || lead.video) properties.Enlaces = { rich_text: text([lead.video, lead.links].filter(Boolean).join(" · ")) };
+  // «Caché €» es numérico: solo se rellena si el artista escribió una cifra clara.
+  const cifra = Number(String(lead.fee || "").replace(/[^\d]/g, ""));
+  if (cifra > 0 && cifra < 100000) properties["Caché €"] = { number: cifra };
+  if (lead.fee) properties["Caché (notas)"] = { rich_text: text(`${lead.fee}${lead.travel ? ` · ${lead.travel}` : ""}`) };
 
   const children = [
     para(`Entró por el formulario web el ${new Date().toLocaleString("es-ES", { timeZone: "Europe/Madrid" })}.`),
@@ -188,7 +196,10 @@ export async function createNotionLead(lead: Lead): Promise<string | null> {
         `Municipio o recinto: ${lead.location || nd}`,
         `Fecha aproximada: ${lead.date || nd}`,
         `Aforo: ${lead.capacity || nd}`,
+        `Presupuesto: ${lead.budget || nd}`,
       ];
+  const prio = prioridad(lead);
+  if (!artist) resumen.unshift(PRIORIDAD_TXT[prio]);
   const queHablamos = [...resumen.filter(Boolean), "", `Mensaje: ${lead.consulta || "sin mensaje"}`].join("\n");
 
   const properties: Record<string, unknown> = {
@@ -196,7 +207,8 @@ export async function createNotionLead(lead: Lead): Promise<string | null> {
     Email: { email: lead.email },
     Contacto: { rich_text: text(lead.name) },
     Fase: { status: { name: "Por contactar" } },
-    "Próximo contacto": { date: { start: hoyMadrid() } },
+    // Los de poco encaje no ocupan la lista de hoy: vuelven a salir en una semana.
+    "Próximo contacto": { date: { start: hoyMadrid(prio === "C" ? 7 : 0) } },
     Origen: { select: { name: "Formulario web" } },
     "Qué hablamos": { rich_text: text(queHablamos) },
   };

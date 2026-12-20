@@ -11,6 +11,8 @@ const clientTypes = [
   { value: "privado", label: "Privado o asociación" },
 ];
 const capacities = ["Menos de 300", "300–700", "700–1.500", "Más de 1.500", "Aún no lo sé"];
+// 20/12: presupuesto orientativo (mismos tramos que el formulario corto de la home)
+const budgets = ["Menos de 1.000 €", "1.000–3.000 €", "3.000–10.000 €", "Más de 10.000 €", "Aún no lo sé"];
 ---
 
 <Layout
@@ -80,6 +82,7 @@ const capacities = ["Menos de 300", "300–700", "700–1.500", "Más de 1.500",
           {clientTypes.map((c) => <option value={c.value}>{c.label}</option>)}
         </select>
       </div>
+      <p class="ct-artist-hint">¿Eres artista y buscas fechas? Usa el <a href="/artistas#propuesta">formulario de artistas</a>.</p>
 
       <div class="ct-field">
         <label for="ctEvento">Tipo de evento</label>
@@ -106,8 +109,16 @@ const capacities = ["Menos de 300", "300–700", "700–1.500", "Más de 1.500",
       </div>
 
       <div class="ct-field">
+        <label for="ctPresupuesto">Presupuesto aproximado</label>
+        <select id="ctPresupuesto" name="presupuesto">
+          <option value="">Selecciona una opción</option>
+          {budgets.map((b) => <option value={b}>{b}</option>)}
+        </select>
+      </div>
+
+      <div class="ct-field">
         <label for="ctConsulta">Cuéntanos más <span class="ct-opt">opcional</span></label>
-        <textarea id="ctConsulta" name="consulta" rows="4" maxlength="600" placeholder="Idea, presupuesto orientativo, artistas, necesidades…"></textarea>
+        <textarea id="ctConsulta" name="consulta" rows="4" maxlength="600" placeholder="Idea, artistas, necesidades…"></textarea>
       </div>
 
       <input type="text" id="ctWebsite" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="ct-hp"/>
@@ -168,6 +179,7 @@ const capacities = ["Menos de 300", "300–700", "700–1.500", "Más de 1.500",
       const lugar    = document.getElementById('ctLugar').value.trim();
       const fecha    = document.getElementById('ctFecha').value.trim();
       const aforo    = document.getElementById('ctAforo').value;
+      const presupuesto = document.getElementById('ctPresupuesto').value;
       const consulta = document.getElementById('ctConsulta').value.trim();
       const honeypot = document.getElementById('ctWebsite').value;
 
@@ -192,6 +204,7 @@ const capacities = ["Menos de 300", "300–700", "700–1.500", "Más de 1.500",
             location: lugar,
             date: fecha,
             capacity: aforo,
+            budget: presupuesto,
             consulta: consulta,
             website: honeypot
           })
@@ -246,6 +259,8 @@ const capacities = ["Menos de 300", "300–700", "700–1.500", "Más de 1.500",
 </script>
 
 <style>
+  .ct-artist-hint { margin: -6px 0 18px; font-size: 14px; color: rgba(237, 232, 225,.55); }
+  .ct-artist-hint a { color: rgba(237, 232, 225,.85); text-underline-offset: 3px; }
   body { background: #0F0C0A !important; color: #EDE8E1; }
 
   .ct-page {

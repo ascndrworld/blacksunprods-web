@@ -23,7 +23,7 @@ const vias = [
   {
     tag: "Fechas",
     name: "Te metemos en cartel",
-    desc: "Ayuntamientos, salas y promotores nos encargan sus fiestas, festivales y noches, y somos nosotros quienes elegimos a los artistas. Si tu propuesta encaja, entras en la lista a la que acudimos cada vez que montamos un cartel.",
+    desc: "Ayuntamientos, salas y promotores nos encargan sus fiestas, festivales y noches, y somos nosotros quienes elegimos a los artistas. Si aceptas nuestras condiciones, entras en el catálogo que enseñamos a los clientes cada vez que piden un formato como el tuyo.",
   },
   {
     tag: "Tu evento",
@@ -41,16 +41,25 @@ const vias = [
 const pasos = [
   { name: "Nos mandas tu propuesta", desc: "Quién sois, qué tocáis y dónde podemos veros en directo. Con un vídeo nos basta para empezar." },
   { name: "La escuchamos", desc: "Vemos el directo, el formato y lo que necesitáis para tocar. Si falta algo, te lo pedimos." },
-  { name: "Te proponemos", desc: "Cuando haya un evento que os encaje, te escribimos con fecha, sitio y condiciones. Si querías producir el tuyo, te mandamos presupuesto." },
-  { name: "Llegas y tocas", desc: "Horarios, prueba de sonido y coordinación los llevamos nosotros. Vosotros, a lo vuestro." },
+  { name: "Te proponemos", desc: "Cuando un cliente pida un formato como el vuestro, te escribimos con fecha, sitio y condiciones por escrito. Si no tienes noticias, es que todavía no ha salido esa fecha." },
+  { name: "Firmas y tocas", desc: "Cerramos el contrato y el cobro con el cliente, y te pasamos horarios y hoja de ruta. El directo es vuestro: llegáis, montáis y tocáis." },
 ];
 
 const material = [
+  "Tu caché neto: lo que cobras tú, sin IVA",
+  "Si incluye el desplazamiento y si lleváis sonido",
   "Un vídeo en directo (YouTube, Instagram o un enlace de descarga)",
-  "Redes y dónde escucharos (Spotify, SoundCloud, web…)",
   "Formato: cuántos sois y cuánto dura el show",
-  "Desde dónde os movéis",
-  "Rider técnico, si lo tenéis (si no, lo hacemos nosotros)",
+  "Rider técnico, si lo tenéis",
+];
+
+// 20/12: condiciones de contratación (modelo de venta en firme, decidido con Frank).
+const condiciones = [
+  { t: "Sin exclusividad", d: "Puedes seguir trabajando con quien quieras. Solo te pedimos que, si un cliente te conoce a través de nosotros, las fechas con ese cliente durante los 12 meses siguientes pasen por nosotros." },
+  { t: "Tú pones tu caché neto", d: "Nos dices lo que cobras tú, sin IVA. Nosotros lo vendemos al cliente con nuestro margen de contratación encima, y ese margen lo paga el cliente, no tú. Las condiciones exactas te las damos por escrito cuando haya una fecha concreta." },
+  { t: "Contrato y cobro, por escrito", d: "Cada fecha lleva su contrato. Facturamos nosotros al cliente y te pagamos tu caché en el plazo que fije el contrato." },
+  { t: "El show es vuestro", d: "Llegáis, montáis y tocáis lo acordado. Nosotros no siempre estamos en el evento: os dejamos horarios, contacto del cliente y hoja de ruta." },
+  { t: "Zona y edad", d: "Trabajamos sobre todo en Jaén y Andalucía oriental (Granada, Córdoba y Almería). Si venís de más lejos, el caché tiene que incluir el desplazamiento. Solo mayores de 18." },
 ];
 
 // REVISAR con Francisco: son compromisos (no cobrar por escuchar, cartera,
@@ -61,20 +70,24 @@ const faq = [
     a: "No. Mandarnos vuestro material y que lo escuchemos es gratis y no os compromete a nada.",
   },
   {
+    q: "¿Cuánto cobráis?",
+    a: "Escucharte es gratis. Cuando cerramos una fecha, nuestro margen de contratación va encima de tu caché neto y lo paga el cliente. Te lo detallamos por escrito con cada propuesta de fecha.",
+  },
+  {
     q: "¿Qué estilos buscáis?",
     a: "De todo. Lo que programamos depende de quién nos encarga el evento: unas fiestas patronales piden orquesta, una noche temática pide DJ y un festival de verano puede pedir bandas. Por eso nos interesa conocer a artistas de cualquier estilo.",
   },
   {
     q: "¿Y si ahora mismo no encajamos en nada?",
-    a: "Os guardamos en cartera. Muchas veces el cartel se cierra semanas después de recibir una propuesta, cuando aparece el evento que pide justo ese formato.",
+    a: "Os quedáis en el catálogo. Muchas veces el cartel se cierra meses después, cuando aparece el evento que pide justo ese formato. No contestamos a cada propuesta una por una: si no tienes noticias, es que todavía no ha salido vuestra fecha.",
   },
   {
     q: "¿Hace falta tener equipo de sonido o rider técnico?",
-    a: "No. La técnica de los eventos que producimos la ponemos nosotros. Si tenéis rider lo respetamos, y si no, lo escribimos con vosotros.",
+    a: "Depende del evento. En los que producimos nosotros, la técnica la ponemos nosotros; en otros, la pone el cliente o la lleváis vosotros. Por eso te preguntamos qué equipo lleváis.",
   },
   {
     q: "¿En qué zona trabajáis?",
-    a: "Sobre todo en la provincia de Jaén y en el resto de Andalucía. Si os movéis desde más lejos, decídnoslo igualmente.",
+    a: "Sobre todo en Jaén y en Andalucía oriental (Granada, Córdoba y Almería). Si venís de más lejos, el caché que nos des tiene que incluir el desplazamiento.",
   },
   {
     q: "¿Podéis organizarnos nuestro propio concierto?",
@@ -85,7 +98,7 @@ const faq = [
 
 <Layout
   title={`Artistas, grupos y DJs: actuar en Jaén | ${SITE.name}`}
-  description="¿Tienes grupo, orquesta, sesión de DJ o espectáculo de animación y buscas fechas? Programamos fiestas, festivales y noches en Jaén y Andalucía. Mándanos tu propuesta."
+  description="¿Tienes grupo, orquesta, sesión de DJ o espectáculo y buscas fechas? Vendemos artistas a ayuntamientos, salas y promotores de Jaén y Andalucía oriental, sin exclusividad. Mándanos tu caché y un vídeo en directo."
   canonical={absUrl("/artistas")}
 >
 
@@ -131,7 +144,7 @@ const faq = [
         <span class="ar-eyebrow">Para artistas, grupos y DJs</span>
         <span class="ar-title">Tú pones<br/>el directo.<br/>Nosotros<br/>dirigimos.</span>
       </h1>
-      <p class="ar-sub">¿Tienes grupo, orquesta, sesión de DJ o espectáculo de animación y buscas dónde actuar? Producimos fiestas, festivales y noches en Jaén y Andalucía, y los carteles los montamos nosotros. Cuéntanos quién eres.</p>
+      <p class="ar-sub">¿Tienes grupo, orquesta, sesión de DJ o espectáculo y buscas fechas? Vendemos artistas a ayuntamientos, salas y promotores de Jaén y Andalucía oriental. Tú nos das tu caché neto; nosotros buscamos la fecha, cerramos el contrato y cobramos.</p>
       <a class="ar-btn ar-btn--solid" href="#propuesta">Mandar propuesta</a>
     </div>
     <div class="ar-hero-media">
@@ -162,7 +175,7 @@ const faq = [
     <div class="ar-ways">
       {vias.map((v, i) => (
         <article class="ar-way" data-reveal>
-          <span class="ar-way-tag">{String(i + 1).padStart(2, "0")} · {v.tag}</span>
+          <span class="ar-way-tag">{v.tag}</span>
           <h3>{v.name}</h3>
           <p>{v.desc}</p>
           {v.link && <a class="ar-link" href={v.link.href}>{v.link.text}</a>}
@@ -197,17 +210,30 @@ const faq = [
     </div>
   </section>
 
+  <section class="ar-section ar-section--line" id="condiciones" aria-labelledby="arCondTitle">
+    <div class="ar-head">
+      <h2 class="ar-h2" id="arCondTitle">Cómo trabajamos con artistas</h2>
+    </div>
+    <ul class="ar-cond">
+      {condiciones.map((c) => (
+        <li data-reveal>
+          <h3>{c.t}</h3>
+          <p>{c.d}</p>
+        </li>
+      ))}
+    </ul>
+  </section>
+
   <section class="ar-section ar-form-section" id="propuesta">
     <div class="ar-form-intro">
       <span class="ar-kicker">MÁNDANOS TU PROPUESTA</span>
       <h2 class="ar-h2">Cuéntanos<br/>quién eres</h2>
-      <p class="ar-lead">Con esto nos basta para escucharte:</p>
+      <p class="ar-lead">Lo que necesitamos para meterte en el catálogo:</p>
       <ul class="ar-checklist">
         {material.map((m) => <li>{m}</li>)}
       </ul>
       <p class="ar-direct">
-        ¿Prefieres mandarlo directo? Escribe a <a href={`mailto:${SITE.email}?subject=Propuesta%20de%20artista`}>{SITE.email}</a>
-        {hasWhatsapp() && (<> o por <a href={`https://wa.me/${SITE.whatsapp}`} target="_blank" rel="noopener">WhatsApp</a></>)}.
+        ¿Prefieres el email? Mándanos estos mismos datos a <a href={`mailto:${SITE.email}?subject=Propuesta%20de%20artista`}>{SITE.email}</a>. Sin caché y vídeo no podemos meterte en el catálogo.
       </p>
     </div>
 
@@ -266,15 +292,50 @@ const faq = [
           </div>
         </div>
 
+        <div class="ar-row">
+          <div class="ar-field">
+            <label for="arCache">Caché neto por actuación</label>
+            <input id="arCache" name="cache" type="text" autocomplete="off" inputmode="decimal" placeholder="Ej. 800 € (lo que cobras tú, sin IVA)" required/>
+          </div>
+          <div class="ar-field">
+            <label for="arDesplazamiento">¿Incluye el desplazamiento?</label>
+            <select id="arDesplazamiento" name="desplazamiento" required>
+              <option value="">Selecciona una opción</option>
+              <option value="Incluido">Sí, incluido</option>
+              <option value="No incluido">No, va aparte</option>
+              <option value="Depende de la distancia">Depende de la distancia</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="ar-row">
+          <div class="ar-field">
+            <label for="arSonido">¿Lleváis sonido?</label>
+            <select id="arSonido" name="sonido" required>
+              <option value="">Selecciona una opción</option>
+              <option value="Sí, equipo completo">Sí, equipo completo</option>
+              <option value="Solo instrumentos o cabina">Solo instrumentos o cabina</option>
+              <option value="No, lo pone el evento">No, lo pone el evento</option>
+            </select>
+          </div>
+          <div class="ar-field">
+            <label for="arVideo">Vídeo en directo</label>
+            <input id="arVideo" name="video" type="url" autocomplete="off" inputmode="url" placeholder="Enlace de YouTube, Instagram o Drive" required/>
+          </div>
+        </div>
+
         <div class="ar-field">
-          <label for="arEnlaces">Enlaces</label>
-          <textarea id="arEnlaces" name="enlaces" rows="3" maxlength="600" placeholder="Vídeo en directo, Instagram, Spotify, web…"></textarea>
+          <label for="arEnlaces">Otros enlaces <span class="ar-opt">opcional</span></label>
+          <textarea id="arEnlaces" name="enlaces" rows="2" maxlength="600" placeholder="Instagram, Spotify, web, rider…"></textarea>
         </div>
 
         <div class="ar-field">
           <label for="arConsulta">Cuéntanos más <span class="ar-opt">opcional</span></label>
-          <textarea id="arConsulta" name="consulta" rows="4" maxlength="600" placeholder="Cuántos sois, duración del show, fechas libres, caché orientativo…"></textarea>
+          <textarea id="arConsulta" name="consulta" rows="3" maxlength="600" placeholder="Cuántos sois, duración del show, fechas libres…"></textarea>
         </div>
+
+        <label class="ar-check"><input type="checkbox" id="arAdulto"/> <span>Soy mayor de 18 años.</span></label>
+        <label class="ar-check"><input type="checkbox" id="arCondiciones"/> <span>He leído y acepto <a href="#condiciones">cómo trabajáis con artistas</a> (margen de contratación y 12 meses con los clientes que me presentéis).</span></label>
 
         <input type="text" id="arWebsite" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="ar-hp"/>
 
@@ -289,7 +350,7 @@ const faq = [
       <div class="ar-success" id="arSuccess" hidden>
         <div class="ar-success-mark">✦</div>
         <h3>¡Propuesta recibida!</h3>
-        <p>La escuchamos y te escribimos. Te acabamos de mandar un email de confirmación.</p>
+        <p>Ya estás en nuestro catálogo. Cuando salga una fecha para vosotros, te escribimos con las condiciones. Te acabamos de mandar un email de confirmación.</p>
       </div>
     </div>
   </section>
@@ -313,7 +374,7 @@ const faq = [
 
   <section class="ar-cta">
     <h2>¿Te subimos<br/>al escenario?</h2>
-    <p>Mándanos un vídeo en directo y cuéntanos qué hacéis. Del resto hablamos.</p>
+    <p>Mándanos tu caché y un vídeo en directo. Nosotros buscamos la fecha.</p>
     <a class="ar-btn ar-btn--solid" href="#propuesta">Mandar propuesta</a>
   </section>
 
@@ -344,8 +405,16 @@ const faq = [
       var email   = val('arEmail');
       var disciplina = document.getElementById('arDisciplina').value;
 
+      var busca = document.getElementById('arBusca').value;
+      var buscaFechas = !busca || /fechas/i.test(busca);
       if (!artista || !nombre || !email) { showErr('Completa al menos nombre artístico, contacto y email.'); return; }
       if (!isValidEmail(email)) { showErr('Revisa el formato del email.'); return; }
+      if (buscaFechas) {
+        if (!val('arCache')) { showErr('Indica tu caché neto por actuación.'); return; }
+        if (!document.getElementById('arDesplazamiento').value || !document.getElementById('arSonido').value) { showErr('Dinos si el caché incluye desplazamiento y si lleváis sonido.'); return; }
+        if (!/^https?:\/\//i.test(val('arVideo'))) { showErr('Pega el enlace a un vídeo en directo (empieza por https://).'); return; }
+        if (!document.getElementById('arAdulto').checked || !document.getElementById('arCondiciones').checked) { showErr('Para mandar la propuesta tienes que ser mayor de 18 y aceptar las condiciones.'); return; }
+      }
 
       var original = btn.innerHTML;
       btn.disabled = true;
@@ -364,7 +433,13 @@ const faq = [
             clientType: 'artista',
             artistName: artista,
             eventType: disciplina,
-            goal: document.getElementById('arBusca').value,
+            goal: busca,
+            fee: val('arCache'),
+            travel: document.getElementById('arDesplazamiento').value,
+            sound: document.getElementById('arSonido').value,
+            video: val('arVideo'),
+            adult: document.getElementById('arAdulto').checked,
+            terms: document.getElementById('arCondiciones').checked,
             style: val('arEstilo'),
             location: val('arBase'),
             links: val('arEnlaces'),
@@ -420,6 +495,13 @@ const faq = [
   .ar-head { margin: 0 0 clamp(32px, 4vw, 56px); }
   .ar-kicker { display: block; font-size: 11px; letter-spacing: .28em; color: rgba(237, 232, 225,.5); margin-bottom: 16px; font-weight: 500; }
   .ar-h2 { font-size: clamp(30px, 4vw, 52px); font-weight: 800; letter-spacing: -.03em; line-height: 1; margin: 0; }
+  .ar-cond { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: clamp(24px, 3vw, 40px); }
+  .ar-cond li { border-top: 1px solid rgba(237, 232, 225,.2); padding-top: 20px; }
+  .ar-cond h3 { margin: 0 0 10px; font-size: clamp(20px, 1.8vw, 26px); font-weight: 800; letter-spacing: -.02em; }
+  .ar-cond p { margin: 0; font-size: 16px; line-height: 1.65; color: rgba(237, 232, 225,.65); }
+  .ar-check { display: flex; gap: 12px; align-items: flex-start; font-size: 15px; line-height: 1.5; color: rgba(237, 232, 225,.85); margin: 4px 0 14px; cursor: pointer; }
+  .ar-check input { width: 20px; height: 20px; flex: none; margin: 1px 0 0; accent-color: #EDE8E1; }
+  .ar-check a { color: #EDE8E1; text-underline-offset: 3px; }
   .ar-lead { font-size: 16px; line-height: 1.7; color: rgba(237, 232, 225,.65); margin: 20px 0 0; max-width: 60ch; }
 
   .ar-formats { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid rgba(237, 232, 225,.14); }

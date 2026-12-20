@@ -1,6 +1,6 @@
 import type { APIRoute } from "astro";
 import { SITE as BRAND, absUrl, hasWhatsapp, hasPhone, phoneLabel } from "../../config/site.mjs";
-import { clientTypeLabel, type Lead } from "../../lib/dossier";
+import { clientTypeLabel, prioridad, PRIORIDAD_TXT, type Lead } from "../../lib/dossier";
 import { createNotionLead } from "../../lib/notionLead";
 
 // Endpoint bajo demanda (serverless en Vercel); el resto del sitio sigue estático.
@@ -188,6 +188,9 @@ function artistSummary(lead: Lead) {
     lead.artistName && `Nombre artístico: ${lead.artistName}`,
     lead.goal && `Busca: ${lead.goal}`,
     lead.style && `Estilo: ${lead.style}`,
+    lead.fee && `Caché neto: ${lead.fee}${lead.travel ? ` (${lead.travel})` : ""}`,
+    lead.sound && `Sonido propio: ${lead.sound}`,
+    lead.video && `Vídeo: ${lead.video}`,
     lead.links && `Enlaces:\n${lead.links}`,
     lead.consulta && `Mensaje:\n${lead.consulta}`,
   ].filter(Boolean).join("\n\n");
@@ -229,7 +232,7 @@ async function createLead(lead: Lead): Promise<string | null> {
       "Municipio/Recinto": lead.location,
       Fecha: lead.date,
       Aforo: lead.capacity,
-      Consulta: artist ? artistSummary(lead) : lead.consulta,
+      Consulta: artist ? artistSummary(lead) : [lead.budget && `Presupuesto: ${lead.budget}`, lead.consulta].filter(Boolean).join("\n\n"),
       Estado: "Nuevo",
       Fuente: "Web",
     };
@@ -318,6 +321,13 @@ export const POST: APIRoute = async ({ request }) => {
     style: str(data.style, 120),
     goal: str(data.goal, 80),
     links: str(data.links, 600),
+    budget: str(data.budget, 40),
+    fee: str(data.fee, 60),
+    travel: str(data.travel, 40),
+    sound: str(data.sound, 40),
+    video: str(data.video, 400),
+    adult: data.adult === true,
+    terms: data.terms === true,
   };
   const artist = isArtist(lead);
   const { name, email, consulta } = lead;
@@ -329,6 +339,13 @@ export const POST: APIRoute = async ({ request }) => {
 
   if (!name || !email) return json(400, { error: "Completa al menos nombre y email." });
   if (!isValidEmail(email)) return json(400, { error: "Revisa el formato del email." });
+  // 20/12: las propuestas de artista que buscan fechas tienen que traer las
+  // condiciones aceptadas, el caché y un vídeo (así no hay que pedirlos a mano).
+  if (artist && (!lead.goal || /fechas/i.test(lead.goal))) {
+    if (!lead.adult || !lead.terms) return json(400, { error: "Para mandar la propuesta tienes que ser mayor de 18 y aceptar las condiciones." });
+    if (!lead.fee || !lead.video) return json(400, { error: "Indica tu caché neto y un enlace a un vídeo en directo." });
+  }
+  const prio = prioridad(lead);
 
   const phoneField = lead.phone ? field("Teléfono", `<a href="tel:${esc(waDigits(lead.phone) ? "+" + waDigits(lead.phone) : lead.phone)}" style="color:#141414;text-decoration:underline;">${esc(lead.phone)}</a>${waDigits(lead.phone) ? ` · <a href="https://wa.me/${waDigits(lead.phone)}" style="color:#141414;text-decoration:underline;">WhatsApp</a>` : ""}`) : "";
   const emailField = field("Email", `<a href="mailto:${esc(email)}" style="color:#141414;text-decoration:underline;">${esc(email)}</a>`);
@@ -346,12 +363,17 @@ export const POST: APIRoute = async ({ request }) => {
       ${field("Qué buscan", esc(lead.goal || "") || "No indicado")}
       ${field("Estilo o repertorio", esc(lead.style || "") || "No indicado")}
       ${field("Desde dónde", esc(lead.location) || "No indicado")}
+      ${field("Caché neto", esc(lead.fee || "") || "No indicado")}
+      ${field("Desplazamiento", esc(lead.travel || "") || "No indicado")}
+      ${field("Sonido propio", esc(lead.sound || "") || "No indicado")}
+      ${field("Vídeo en directo", lead.video ? linkify(lead.video) : "No indicado")}
+      ${field("Condiciones", lead.terms ? "Aceptadas · mayor de 18" : "No aceptadas")}
       ${field("Enlaces", lead.links ? linkify(lead.links) : "Ninguno")}
       ${field("Mensaje", esc(consulta).replace(/\n/g, "<br>") || "Sin mensaje")}
     </table>
     <a href="mailto:${esc(email)}" style="${BTN}margin-top:10px;">Responder a ${esc(name)}</a>`) : shell(`
     <div style="font-size:11px;letter-spacing:0.28em;text-transform:uppercase;color:#9a948a;margin:0 0 8px;">Nuevo contacto</div>
-    <h1 style="margin:0 0 30px;font-size:26px;font-weight:800;letter-spacing:-0.5px;color:#141414;">Tienes un mensaje nuevo</h1>
+    <h1 style="margin:0 0 30px;font-size:26px;font-weight:800;letter-spacing:-0.5px;color:#141414;">${esc(PRIORIDAD_TXT[prio])}</h1>
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
       ${field("Nombre", esc(name))}
       ${emailField}
@@ -361,6 +383,7 @@ export const POST: APIRoute = async ({ request }) => {
       ${field("Municipio o recinto", esc(lead.location) || "No indicado")}
       ${field("Fecha aproximada", esc(lead.date) || "No indicada")}
       ${field("Aforo estimado", esc(lead.capacity) || "No indicado")}
+      ${field("Presupuesto orientativo", esc(lead.budget || "") || "No indicado")}
       ${field("Mensaje", esc(consulta).replace(/\n/g, "<br>") || "Sin mensaje")}
     </table>
     <a href="mailto:${esc(email)}" style="${BTN}margin-top:10px;">Responder a ${esc(name)}</a>`);
@@ -368,7 +391,8 @@ export const POST: APIRoute = async ({ request }) => {
   const autoHtml = shell(`
     <h1 style="margin:0 0 22px;font-size:28px;font-weight:800;letter-spacing:-0.5px;color:#141414;">Gracias, ${esc(name)}</h1>
     ${artist
-      ? `<p style="margin:0 0 16px;font-size:16px;line-height:1.65;color:#4a4744;">Hemos recibido la propuesta de <strong style="color:#141414;">${esc(artistLabel)}</strong>. La vamos a escuchar con calma y te escribiremos personalmente. Si ahora no hay un evento que os encaje, os guardamos en cartera para los próximos carteles.</p>
+      ? `<p style="margin:0 0 16px;font-size:16px;line-height:1.65;color:#4a4744;">Hemos recibido la propuesta de <strong style="color:#141414;">${esc(artistLabel)}</strong> y entra en nuestro catálogo de artistas. Cuando un ayuntamiento, una sala o un promotor nos pida un formato como el vuestro, te escribimos con fecha, sitio y condiciones.</p>
+    <p style="margin:0 0 16px;font-size:16px;line-height:1.65;color:#4a4744;">Si no tienes noticias nuestras, es que todavía no ha salido esa fecha: no hace falta que nos vuelvas a escribir.</p>
     <p style="margin:0 0 16px;font-size:16px;line-height:1.65;color:#4a4744;">Mientras tanto, puedes ver lo que producimos en <a href="${IG}" style="color:#141414;text-decoration:underline;">Instagram</a>.</p>`
       : `<p style="margin:0 0 16px;font-size:16px;line-height:1.65;color:#4a4744;">Hemos recibido tu mensaje y lo estamos revisando. Te responderemos personalmente en <strong style="color:#141414;">menos de 24 horas</strong>.</p>`}
     ${!artist && URGENT_TEL ? `<p style="margin:0 0 16px;font-size:16px;line-height:1.65;color:#4a4744;">Si te corre prisa, ${URGENT_WA ? `escr&iacute;benos por <a href="${URGENT_WA}" style="color:#141414;text-decoration:underline;">WhatsApp</a> o ll&aacute;manos` : "ll&aacute;manos"} al <a href="tel:${esc(BRAND.phone)}" style="color:#141414;text-decoration:underline;white-space:nowrap;">${esc(URGENT_TEL)}</a>.</p>` : ""}
@@ -386,6 +410,10 @@ export const POST: APIRoute = async ({ request }) => {
     `Qué buscan: ${lead.goal || "No indicado"}`,
     `Estilo o repertorio: ${lead.style || "No indicado"}`,
     `Desde dónde: ${lead.location || "No indicado"}`,
+    `Caché neto: ${lead.fee || "No indicado"}`,
+    `Desplazamiento: ${lead.travel || "No indicado"}`,
+    `Sonido propio: ${lead.sound || "No indicado"}`,
+    `Vídeo en directo: ${lead.video || "No indicado"}`,
     `Enlaces: ${lead.links || "Ninguno"}`,
     `Mensaje: ${consulta || "Sin mensaje"}`,
     "",
@@ -397,7 +425,7 @@ export const POST: APIRoute = async ({ request }) => {
   ].join("\n") : [
     "NUEVO CONTACTO",
     "",
-    "Tienes un mensaje nuevo.",
+    PRIORIDAD_TXT[prio],
     "",
     `Nombre: ${name}`,
     `Email: ${email}`,
@@ -407,6 +435,7 @@ export const POST: APIRoute = async ({ request }) => {
     `Municipio o recinto: ${lead.location || "No indicado"}`,
     `Fecha aproximada: ${lead.date || "No indicada"}`,
     `Aforo estimado: ${lead.capacity || "No indicado"}`,
+    `Presupuesto orientativo: ${lead.budget || "No indicado"}`,
     `Mensaje: ${consulta || "Sin mensaje"}`,
     "",
     `Responder: ${email}`,
@@ -420,7 +449,7 @@ export const POST: APIRoute = async ({ request }) => {
     `Gracias, ${name}`,
     "",
     artist
-      ? `Hemos recibido la propuesta de ${artistLabel}. La vamos a escuchar con calma y te escribiremos personalmente. Si ahora no hay un evento que os encaje, os guardamos en cartera para los próximos carteles.`
+      ? `Hemos recibido la propuesta de ${artistLabel} y entra en nuestro catálogo de artistas. Cuando un ayuntamiento, una sala o un promotor nos pida un formato como el vuestro, te escribimos con fecha, sitio y condiciones. Si no tienes noticias nuestras, es que todavía no ha salido esa fecha: no hace falta que nos vuelvas a escribir.`
       : "Hemos recibido tu mensaje y lo estamos revisando. Te responderemos personalmente en menos de 24 horas.",
     ...(!artist && URGENT_TEL
       ? [
@@ -447,7 +476,7 @@ export const POST: APIRoute = async ({ request }) => {
       reply_to: email,
       subject: artist
         ? `Propuesta de artista: ${artistLabel}${lead.eventType ? ` · ${lead.eventType}` : ""}`
-        : `Nuevo contacto: ${name}${tipo ? ` · ${tipo}` : ""}`,
+        : `[${prio}] Nuevo contacto: ${name}${tipo ? ` · ${tipo}` : ""}${lead.budget ? ` · ${lead.budget}` : ""}`,
       html: notifyHtml,
       text: notifyText,
     });
@@ -488,6 +517,9 @@ export const POST: APIRoute = async ({ request }) => {
     `🎛 ${esc(lead.eventType) || "—"} · ${esc(lead.style || "") || "—"}`,
     `🎯 ${esc(lead.goal || "") || "—"}`,
     `📍 ${esc(lead.location) || "—"}`,
+    `💶 Caché neto: ${esc(lead.fee || "") || "—"} · desplazamiento: ${esc(lead.travel || "") || "—"}`,
+    `🔊 Sonido propio: ${esc(lead.sound || "") || "—"}`,
+    `🎥 ${esc(lead.video || "") || "sin vídeo"}`,
     "",
     "🔗 <b>Enlaces</b>",
     esc(lead.links || "") || "Ninguno",
@@ -495,7 +527,7 @@ export const POST: APIRoute = async ({ request }) => {
     "📝 <b>Mensaje</b>",
     esc(consulta) || "Sin mensaje",
   ].join("\n") : [
-    "📩 <b>Nuevo cliente</b> · formulario web",
+    `📩 <b>Nuevo cliente</b> · ${esc(PRIORIDAD_TXT[prio])}`,
     "",
     `👤 <b>${esc(name)}</b>`,
     `✉️ ${esc(email)}`,
@@ -505,6 +537,7 @@ export const POST: APIRoute = async ({ request }) => {
     `📍 ${esc(lead.location) || "—"}`,
     `📅 ${esc(lead.date) || "—"}`,
     `👥 ${esc(lead.capacity) || "—"}`,
+    `💶 ${esc(lead.budget || "") || "presupuesto no indicado"}`,
     "",
     "📝 <b>Consulta</b>",
     esc(consulta) || "Sin mensaje",
