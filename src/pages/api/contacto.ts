@@ -90,7 +90,7 @@ function waDigits(raw: string): string {
 // "Plantilla" base de los emails: cabecera (banda con logo, imagen) + cuerpo claro + pie.
 // El cuerpo es claro a propósito: Gmail recolorea fondos pero NO imágenes, así que la
 // banda negra con el logo crema se ve siempre bien, y el resto sobrevive al modo oscuro.
-function shell(body: string) {
+function shell(body: string, preheader = "") {
   return `<!DOCTYPE html>
 <html lang="es">
 <head>
@@ -100,6 +100,7 @@ function shell(body: string) {
 <meta name="supported-color-schemes" content="light dark">
 </head>
 <body style="margin:0;padding:0;background-color:#e7e2d4;">
+  ${preheader ? `<div style="display:none;max-height:0;overflow:hidden;opacity:0;mso-hide:all;">${esc(preheader)}&#8203;&nbsp;&#8203;&nbsp;&#8203;&nbsp;&#8203;&nbsp;&#8203;&nbsp;&#8203;&nbsp;</div>` : ""}
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#e7e2d4" style="background-color:#e7e2d4;">
     <tr><td align="center" style="padding:32px 16px;">
       <table role="presentation" width="600" cellpadding="0" cellspacing="0" bgcolor="#ffffff" style="width:100%;max-width:600px;background-color:#ffffff;border:1px solid rgba(0,0,0,0.08);">
@@ -132,6 +133,47 @@ function field(label: string, value: string) {
 }
 
 const BTN = "display:inline-block;background:#000000;color:#F3F3F0;font-size:13px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;text-decoration:none;padding:14px 30px;";
+const BTN2 = "display:inline-block;background:#ffffff;color:#141414;border:1px solid #141414;font-size:13px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;text-decoration:none;padding:13px 22px;";
+const P = "margin:0 0 16px;font-size:16px;line-height:1.65;color:#4a4744;";
+
+// Fila de botones para los emails.
+function buttons(list: [string, string, boolean?][]) {
+  // Enlaces inline-block: en móvil bajan solos de línea, sin depender de flex.
+  const links = list.filter(([href]) => href).map(([href, label, primary]) =>
+    `<a href="${esc(href)}" style="${primary ? BTN : BTN2}line-height:1.2;margin:0 8px 10px 0;">${label}</a>`).join("");
+  return `<div style="margin:6px 0 0;font-size:0;line-height:0;">${links}</div>`;
+}
+
+// Resumen compacto: solo lo que el cliente rellenó (nada de «No indicado»).
+function summaryRows(rows: [string, string | undefined][]) {
+  return rows.filter(([, v]) => v && String(v).trim()).map(([k, v]) =>
+    `<tr><td style="padding:7px 16px 7px 0;font-size:13px;color:#8a857a;white-space:nowrap;vertical-align:top;">${k}</td><td style="padding:7px 0;font-size:15px;line-height:1.45;color:#141414;">${esc(String(v))}</td></tr>`).join("");
+}
+
+const firstName = (n: string) => n.trim().split(/\s+/)[0] || n;
+
+// Qué hacer con cada prioridad (lo mismo que el manual de Notion).
+const PRIO_ACCION: Record<string, string> = {
+  A: "Llámale hoy. Si no coge, manda el WhatsApp de abajo, que ya está escrito.",
+  B: "Respóndele en 24–48 h. Tienes la primera respuesta escrita en los botones.",
+  C: "Poco presupuesto para un evento completo: ofrécele alquiler técnico o un artista suelto.",
+};
+
+// Primera respuesta lista para enviar (plantillas del manual).
+function primeraRespuesta(lead: Lead, prio: string) {
+  const n = firstName(lead.name);
+  const yo = `Soy ${BRAND.ownerName}, de ${BRAND.name}.`;
+  if (prio === "C") {
+    return `Hola, ${n}. ${yo} Gracias por escribirnos. Con ese presupuesto no podemos producir el evento completo, pero sí podemos ayudarte con alquiler de sonido e iluminación o con un artista o DJ. ¿Te cuento opciones y precios?`;
+  }
+  const que = lead.eventType || (lead.date ? `vuestro evento (${lead.date})` : "vuestro evento");
+  return `Hola, ${n}. ${yo} Gracias por escribirnos por ${que}. Para darte un presupuesto ajustado, ¿te viene bien que hablemos 10 minutos hoy o mañana? Así cerramos fecha, sitio, número de personas y lo que necesitáis.`;
+}
+
+const ORIGEN: Record<string, string> = {
+  home: "Formulario corto de la home",
+  contacto: "Formulario completo (/contacto)",
+};
 
 async function sendEmail(payload: Record<string, unknown>) {
   const res = await fetch("https://api.resend.com/emails", {
@@ -333,6 +375,7 @@ export const POST: APIRoute = async ({ request }) => {
   const { name, email, consulta } = lead;
   const tipo = clientTypeLabel(lead.clientType);
   const website = data.website || ""; // honeypot
+  const source = str(data.source, 20);
 
   // Bot: fingimos éxito y no enviamos nada
   if (website) return json(200, { ok: true });
@@ -346,6 +389,19 @@ export const POST: APIRoute = async ({ request }) => {
     if (!lead.fee || !lead.video) return json(400, { error: "Indica tu caché neto y un enlace a un vídeo en directo." });
   }
   const prio = prioridad(lead);
+
+  // Altas en el CRM en paralelo (no lanzan nunca). Notion se espera hasta 4 s
+  // para poder poner el enlace a la ficha en el aviso.
+  const leadRecord = createLead(lead);
+  const notionRecord = createNotionLead(lead);
+  const notionUrl = await Promise.race([notionRecord, new Promise<null>((r) => setTimeout(() => r(null), 4000))]);
+
+  const wa = waDigits(lead.phone);
+  const reply = primeraRespuesta(lead, prio);
+  const replySubject = `${BRAND.name} · ${lead.eventType || "tu evento"}`;
+  const mailtoReply = `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent(replySubject)}&body=${encodeURIComponent(reply + "\n\nUn saludo,\n" + BRAND.ownerName)}`;
+  const waReply = wa ? `https://wa.me/${wa}?text=${encodeURIComponent(reply)}` : "";
+  const telLink = lead.phone ? `tel:${wa ? "+" + wa : lead.phone.replace(/\s/g, "")}` : "";
 
   const phoneField = lead.phone ? field("Teléfono", `<a href="tel:${esc(waDigits(lead.phone) ? "+" + waDigits(lead.phone) : lead.phone)}" style="color:#141414;text-decoration:underline;">${esc(lead.phone)}</a>${waDigits(lead.phone) ? ` · <a href="https://wa.me/${waDigits(lead.phone)}" style="color:#141414;text-decoration:underline;">WhatsApp</a>` : ""}`) : "";
   const emailField = field("Email", `<a href="mailto:${esc(email)}" style="color:#141414;text-decoration:underline;">${esc(email)}</a>`);
@@ -371,32 +427,79 @@ export const POST: APIRoute = async ({ request }) => {
       ${field("Enlaces", lead.links ? linkify(lead.links) : "Ninguno")}
       ${field("Mensaje", esc(consulta).replace(/\n/g, "<br>") || "Sin mensaje")}
     </table>
-    <a href="mailto:${esc(email)}" style="${BTN}margin-top:10px;">Responder a ${esc(name)}</a>`) : shell(`
-    <div style="font-size:11px;letter-spacing:0.28em;text-transform:uppercase;color:#9a948a;margin:0 0 8px;">Nuevo contacto</div>
-    <h1 style="margin:0 0 30px;font-size:26px;font-weight:800;letter-spacing:-0.5px;color:#141414;">${esc(PRIORIDAD_TXT[prio])}</h1>
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
-      ${field("Nombre", esc(name))}
-      ${emailField}
-      ${phoneField}
-      ${field("Quién es", esc(tipo) || "No indicado")}
-      ${field("Tipo de evento", esc(lead.eventType) || "No indicado")}
-      ${field("Municipio o recinto", esc(lead.location) || "No indicado")}
-      ${field("Fecha aproximada", esc(lead.date) || "No indicada")}
-      ${field("Aforo estimado", esc(lead.capacity) || "No indicado")}
-      ${field("Presupuesto orientativo", esc(lead.budget || "") || "No indicado")}
-      ${field("Mensaje", esc(consulta).replace(/\n/g, "<br>") || "Sin mensaje")}
+    ${buttons([[notionUrl || "", "Ver en Notion", true], [`mailto:${encodeURIComponent(email)}`, "Responder"]])}`,
+    `${lead.fee ? `Caché ${lead.fee} · ` : ""}${lead.style || lead.eventType || ""}`) : shell(`
+    <div style="font-size:11px;letter-spacing:0.28em;text-transform:uppercase;color:#9a948a;margin:0 0 8px;">Nuevo contacto · ${esc(ORIGEN[source] || "Web")}</div>
+    <h1 style="margin:0 0 10px;font-size:26px;font-weight:800;letter-spacing:-0.5px;color:#141414;">${esc(PRIORIDAD_TXT[prio])}</h1>
+    <p style="${P}">${esc(PRIO_ACCION[prio] || "")}</p>
+    <div style="font-size:22px;font-weight:800;color:#141414;margin:22px 0 2px;">${esc(name)}</div>
+    <div style="font-size:15px;color:#4a4744;margin:0 0 18px;">${esc([tipo, lead.location].filter(Boolean).join(" · ") || "Sin tipo indicado")}</div>
+    ${buttons([
+      [telLink, "Llamar", true],
+      [waReply, "WhatsApp"],
+      [mailtoReply, "Email"],
+      [notionUrl || "", "Notion"],
+    ])}
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:22px 0 0;border-top:1px solid rgba(0,0,0,0.08);">
+      ${summaryRows([
+        ["Evento", lead.eventType],
+        ["Fecha", lead.date],
+        ["Aforo", lead.capacity],
+        ["Presupuesto", lead.budget],
+        ["Email", email],
+        ["Teléfono", lead.phone],
+      ])}
     </table>
-    <a href="mailto:${esc(email)}" style="${BTN}margin-top:10px;">Responder a ${esc(name)}</a>`);
+    ${consulta ? `<div style="margin:20px 0 0;padding:16px 18px;background:#f4f1ea;font-size:15px;line-height:1.6;color:#141414;">${esc(consulta).replace(/\n/g, "<br>")}</div>` : ""}
+    <div style="margin:26px 0 0;padding:16px 18px;border-left:3px solid #141414;font-size:14px;line-height:1.6;color:#4a4744;">
+      <div style="font-size:10px;letter-spacing:0.18em;text-transform:uppercase;color:#9a948a;margin:0 0 6px;">Primera respuesta (ya va en los botones)</div>
+      ${esc(reply)}
+    </div>`, `${PRIO_ACCION[prio] || ""}`);
+
+  const lo = summaryRows(artist ? [
+    ["Artista", lead.artistName],
+    ["Formato", lead.eventType],
+    ["Estilo", lead.style],
+    ["Desde", lead.location],
+    ["Caché neto", lead.fee],
+    ["Desplazamiento", lead.travel],
+    ["Sonido propio", lead.sound],
+    ["Vídeo", lead.video],
+  ] : [
+    ["Quién eres", tipo],
+    ["Evento", lead.eventType],
+    ["Lugar", lead.location],
+    ["Fecha", lead.date],
+    ["Personas", lead.capacity],
+    ["Presupuesto", lead.budget],
+  ]);
+  const loBox = lo ? `<div style="margin:6px 0 24px;padding:18px 20px;background:#f4f1ea;">
+      <div style="font-size:10px;letter-spacing:0.18em;text-transform:uppercase;color:#9a948a;margin:0 0 6px;">Lo que nos has contado</div>
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0">${lo}</table>
+    </div>` : "";
+  const pasos = artist ? "" : `
+    <div style="font-size:10px;letter-spacing:0.18em;text-transform:uppercase;color:#9a948a;margin:0 0 10px;">Qué pasa ahora</div>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 22px;">
+      ${[["1", "Hablamos", `Te ${lead.phone ? "llamamos o escribimos" : "escribimos"} para cerrar fecha, sitio y lo que necesit&aacute;is.`],
+         ["2", "Presupuesto en 48 h", "Desglosado, para que sepas qué pagas y qué incluye."],
+         ["3", "Reservamos la fecha", "Si te encaja, la bloqueamos para ti."]]
+        .map(([n, t, d]) => `<tr><td style="width:34px;padding:0 0 14px;vertical-align:top;"><div style="width:26px;height:26px;line-height:26px;border:1px solid #141414;border-radius:13px;text-align:center;font-size:12px;font-weight:700;color:#141414;">${n}</div></td><td style="padding:2px 0 14px;font-size:15px;line-height:1.5;color:#4a4744;"><strong style="color:#141414;">${t}.</strong> ${d}</td></tr>`).join("")}
+    </table>`;
 
   const autoHtml = shell(`
-    <h1 style="margin:0 0 22px;font-size:28px;font-weight:800;letter-spacing:-0.5px;color:#141414;">Gracias, ${esc(name)}</h1>
+    <h1 style="margin:0 0 22px;font-size:28px;font-weight:800;letter-spacing:-0.5px;color:#141414;">Gracias, ${esc(firstName(name))}</h1>
     ${artist
       ? `<p style="margin:0 0 16px;font-size:16px;line-height:1.65;color:#4a4744;">Hemos recibido la propuesta de <strong style="color:#141414;">${esc(artistLabel)}</strong> y entra en nuestro catálogo de artistas. Cuando un ayuntamiento, una sala o un promotor nos pida un formato como el vuestro, te escribimos con fecha, sitio y condiciones.</p>
     <p style="margin:0 0 16px;font-size:16px;line-height:1.65;color:#4a4744;">Si no tienes noticias nuestras, es que todavía no ha salido esa fecha: no hace falta que nos vuelvas a escribir.</p>
     <p style="margin:0 0 16px;font-size:16px;line-height:1.65;color:#4a4744;">Mientras tanto, puedes ver lo que producimos en <a href="${IG}" style="color:#141414;text-decoration:underline;">Instagram</a>.</p>`
-      : `<p style="margin:0 0 16px;font-size:16px;line-height:1.65;color:#4a4744;">Hemos recibido tu mensaje y lo estamos revisando. Te responderemos personalmente en <strong style="color:#141414;">menos de 24 horas</strong>.</p>`}
+      : `<p style="${P}">Ya tenemos tu solicitud. ${esc(BRAND.ownerName)} la revisa personalmente y te responde en <strong style="color:#141414;">menos de 24 horas</strong>.</p>`}
+    ${loBox}
+    ${pasos}
+    <p style="${P}">${artist ? "Si cambia tu caché, tu formación o tu vídeo, responde a este correo y lo actualizamos." : "¿Falta algo o quieres cambiar un dato? Responde a este correo y lo añadimos."}</p>
     ${!artist && URGENT_TEL ? `<p style="margin:0 0 16px;font-size:16px;line-height:1.65;color:#4a4744;">Si te corre prisa, ${URGENT_WA ? `escr&iacute;benos por <a href="${URGENT_WA}" style="color:#141414;text-decoration:underline;">WhatsApp</a> o ll&aacute;manos` : "ll&aacute;manos"} al <a href="tel:${esc(BRAND.phone)}" style="color:#141414;text-decoration:underline;white-space:nowrap;">${esc(URGENT_TEL)}</a>.</p>` : ""}
-    <p style="margin:30px 0 0;font-size:15px;line-height:1.6;color:#4a4744;">Un saludo,<br><strong style="color:#141414;">${BRAND.ownerName}</strong></p>`);
+    ${artist ? "" : buttons([[`${SITE}/proyectos`, "Ver nuestros proyectos", true]])}
+    <p style="margin:30px 0 0;font-size:15px;line-height:1.6;color:#4a4744;">Un saludo,<br><strong style="color:#141414;">${BRAND.ownerName}</strong><br><span style="color:#8a857a;">${BRAND.name}</span></p>`,
+    artist ? "Tu propuesta entra en nuestro catálogo de artistas." : "Te respondemos en menos de 24 h. Aquí tienes lo que nos has contado.");
 
   // Versiones en texto plano (alternativa al HTML: mejora entregabilidad y accesibilidad).
   const notifyText = artist ? [
@@ -426,6 +529,7 @@ export const POST: APIRoute = async ({ request }) => {
     "NUEVO CONTACTO",
     "",
     PRIORIDAD_TXT[prio],
+    PRIO_ACCION[prio] || "",
     "",
     `Nombre: ${name}`,
     `Email: ${email}`,
@@ -437,8 +541,11 @@ export const POST: APIRoute = async ({ request }) => {
     `Aforo estimado: ${lead.capacity || "No indicado"}`,
     `Presupuesto orientativo: ${lead.budget || "No indicado"}`,
     `Mensaje: ${consulta || "Sin mensaje"}`,
+    `Origen: ${ORIGEN[source] || "Web"}`,
+    ...(notionUrl ? [`Notion: ${notionUrl}`] : []),
     "",
-    `Responder: ${email}`,
+    "Primera respuesta:",
+    reply,
     "",
     "—",
     `${BRAND.name} · ${BRAND.tagline}`,
@@ -446,11 +553,13 @@ export const POST: APIRoute = async ({ request }) => {
   ].join("\n");
 
   const autoText = [
-    `Gracias, ${name}`,
+    `Gracias, ${firstName(name)}`,
     "",
     artist
       ? `Hemos recibido la propuesta de ${artistLabel} y entra en nuestro catálogo de artistas. Cuando un ayuntamiento, una sala o un promotor nos pida un formato como el vuestro, te escribimos con fecha, sitio y condiciones. Si no tienes noticias nuestras, es que todavía no ha salido esa fecha: no hace falta que nos vuelvas a escribir.`
-      : "Hemos recibido tu mensaje y lo estamos revisando. Te responderemos personalmente en menos de 24 horas.",
+      : `Ya tenemos tu solicitud. ${BRAND.ownerName} la revisa personalmente y te responde en menos de 24 horas.\n\nQué pasa ahora:\n1. Hablamos para cerrar fecha, sitio y lo que necesitáis.\n2. Presupuesto desglosado en 48 h.\n3. Si te encaja, reservamos la fecha.`,
+    "",
+    artist ? "Si cambia tu caché, tu formación o tu vídeo, responde a este correo y lo actualizamos." : "¿Falta algo o quieres cambiar un dato? Responde a este correo.",
     ...(!artist && URGENT_TEL
       ? [
           "",
@@ -476,7 +585,7 @@ export const POST: APIRoute = async ({ request }) => {
       reply_to: email,
       subject: artist
         ? `Propuesta de artista: ${artistLabel}${lead.eventType ? ` · ${lead.eventType}` : ""}`
-        : `[${prio}] Nuevo contacto: ${name}${tipo ? ` · ${tipo}` : ""}${lead.budget ? ` · ${lead.budget}` : ""}`,
+        : `${prio === "A" ? "🔥 " : ""}[${prio}] ${name}${tipo ? ` · ${tipo}` : ""}${lead.capacity ? ` · ${lead.capacity} pers.` : ""}${lead.budget ? ` · ${lead.budget}` : ""}`,
       html: notifyHtml,
       text: notifyText,
     });
@@ -491,7 +600,9 @@ export const POST: APIRoute = async ({ request }) => {
       from: FROM_REPLY,
       to: [email],
       reply_to: OWNER_EMAIL,
-      subject: artist ? "Hemos recibido tu propuesta ✦" : "Hemos recibido tu mensaje ✦",
+      subject: artist
+        ? `Recibida tu propuesta, ${firstName(name)}`
+        : `Recibido, ${firstName(name)}: te respondemos en menos de 24 h`,
       html: autoHtml,
       text: autoText,
     });
@@ -502,9 +613,7 @@ export const POST: APIRoute = async ({ request }) => {
   // 3) Alta en el CRM (Airtable). Se lanza aquí sin await para que viaje en
   //    paralelo al aviso de Telegram; createLead() no lanza nunca, así que la
   //    promesa es segura mientras está en vuelo.
-  const leadRecord = createLead(lead);
-  // 3b) Alta en Notion (centro de mando): Fase «Por contactar», próximo contacto hoy.
-  const notionRecord = createNotionLead(lead);
+  // 3) Las altas en Airtable y Notion ya se lanzaron arriba (leadRecord / notionRecord).
 
   // 4) Aviso instantáneo a Telegram (no bloquea: si falla, el email ya salió)
   const tgText = artist ? [
@@ -526,6 +635,7 @@ export const POST: APIRoute = async ({ request }) => {
     "",
     "📝 <b>Mensaje</b>",
     esc(consulta) || "Sin mensaje",
+    ...(notionUrl ? ["", `<a href="${esc(notionUrl)}">Ficha en Notion</a>`] : []),
   ].join("\n") : [
     `📩 <b>Nuevo cliente</b> · ${esc(PRIORIDAD_TXT[prio])}`,
     "",
@@ -541,6 +651,9 @@ export const POST: APIRoute = async ({ request }) => {
     "",
     "📝 <b>Consulta</b>",
     esc(consulta) || "Sin mensaje",
+    "",
+    `👉 ${esc(PRIO_ACCION[prio] || "")}`,
+    [waReply && `<a href="${esc(waReply)}">WhatsApp con respuesta escrita</a>`, notionUrl && `<a href="${esc(notionUrl)}">Ficha en Notion</a>`].filter(Boolean).join(" · "),
   ].join("\n");
   // Botones: el dossier (que cuesta API) NO se lanza solo. Tú decides desde Telegram.
   const tgButtons = {
@@ -559,8 +672,8 @@ export const POST: APIRoute = async ({ request }) => {
   // expone al cliente: queda disponible en el servidor para usos posteriores.
   const leadId = await leadRecord;
   if (leadId) console.log(`Lead registrado en Airtable: ${leadId}`);
-  const notionUrl = await notionRecord;
-  if (notionUrl) console.log(`Lead registrado en Notion: ${notionUrl}`);
+  const notionFinal = notionUrl ?? (await notionRecord);
+  if (notionFinal) console.log(`Lead registrado en Notion: ${notionFinal}`);
 
   return json(200, { ok: true });
 };

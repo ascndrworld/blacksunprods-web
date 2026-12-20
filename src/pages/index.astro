@@ -372,7 +372,7 @@ const ARTISTS = [
   <!-- ════ CTA DE CIERRE ════ -->
   <section class="cta" id="empecemos">
     <h2 class="cta-title" data-reveal>Tú pon la fecha.<br/>Nosotros, la noche<span class="punto">.</span></h2>
-    <p class="cta-text" data-reveal>Cuatro preguntas rápidas y te respondemos en menos de 24 h.</p>
+    <p class="cta-text" id="qfIntro" data-reveal>Cuatro preguntas rápidas y te respondemos en menos de 24 h.</p>
 
     <!-- 20/12: formulario corto de presupuesto (va a /api/contacto, como el de /contacto) -->
     <form class="qf" id="presupuesto" novalidate data-reveal>
@@ -434,9 +434,20 @@ const ARTISTS = [
       </div>
       <p class="qf-more">¿Prefieres contarlo con calma? <a href="/contacto" data-cta="form_completo">Formulario completo</a></p>
     </form>
-    <div class="qf-ok" id="qfOk" hidden role="status">
-      <p class="qf-ok-title">Recibido<span class="punto">.</span></p>
-      <p class="cta-text">Te escribimos en menos de 24 h. Si corre prisa, mándanos un WhatsApp.</p>
+    <div class="qf-ok" id="qfOk" hidden role="status" tabindex="-1">
+      <p class="qf-ok-title">Recibido<span id="qfOkName"></span><span class="punto">.</span></p>
+      <p class="qf-ok-lead">Te respondemos en menos de 24 h. Te acabamos de mandar un correo con lo que nos has contado: si no lo ves, mira en spam.</p>
+      <ol class="qf-ok-steps">
+        <li><span>1</span><p><b>Hablamos.</b> Te llamamos o escribimos para cerrar fecha, sitio y lo que necesitáis.</p></li>
+        <li><span>2</span><p><b>Presupuesto en 48 h.</b> Desglosado, para que sepas qué pagas.</p></li>
+        <li><span>3</span><p><b>Reservamos la fecha.</b> Si te encaja, la bloqueamos para ti.</p></li>
+      </ol>
+      <div class="qf-ok-actions">
+        {hasWhatsapp() && (
+          <a class="cta-btn qf-ok-wa" id="qfOkWa" href={`https://wa.me/${SITE.whatsapp}`} target="_blank" rel="noopener" data-cta="ok_whatsapp">¿Corre prisa? Escríbenos por WhatsApp</a>
+        )}
+        <a class="qf-ok-link" href="/proyectos" data-cta="ok_proyectos">Mientras, mira nuestros proyectos</a>
+      </div>
     </div>
   </section>
 
@@ -1064,12 +1075,40 @@ a.artists-link:focus-visible { outline: 2px solid var(--rojo); outline-offset: 6
 .qf-wa { font-size: 15px; color: #EDE8E1; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(237, 232, 225, 0.4); }
 .qf-more { margin: -6px 0 0; font-size: 14px; color: rgba(237, 232, 225, 0.55); }
 .qf-more a { color: rgba(237, 232, 225, 0.85); text-underline-offset: 3px; }
-.qf-ok { max-width: 760px; margin: 8px auto 0; }
-.qf-ok-title { font-size: clamp(28px, 4vw, 44px); font-weight: 800; letter-spacing: -0.02em; margin: 0 0 10px; }
+.qf[hidden], .qf-ok[hidden], .cta-text[hidden] { display: none; }
+.qf-ok {
+  max-width: 760px;
+  margin: 8px auto 0;
+  text-align: left;
+  padding: 36px clamp(22px, 4vw, 44px);
+  border: 1px solid rgba(237, 232, 225, 0.16);
+  background: rgba(237, 232, 225, 0.03);
+  scroll-margin-top: 110px;
+  outline: none;
+  animation: qfIn 0.5s cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+@keyframes qfIn { from { opacity: 0; transform: translateY(10px); } }
+@media (prefers-reduced-motion: reduce) { .qf-ok { animation: none; } }
+.qf-ok-title { font-size: clamp(32px, 5vw, 52px); font-weight: 800; letter-spacing: -0.04em; line-height: 1; margin: 0 0 18px; }
+.qf-ok-lead { margin: 0 0 30px; font-size: 17px; line-height: 1.55; color: rgba(237, 232, 225, 0.78); max-width: 56ch; }
+.qf-ok-steps { list-style: none; margin: 0 0 34px; padding: 0; display: grid; gap: 16px; }
+.qf-ok-steps li { display: grid; grid-template-columns: 30px 1fr; gap: 14px; align-items: start; }
+.qf-ok-steps span {
+  width: 30px; height: 30px; border-radius: 50%;
+  display: grid; place-items: center;
+  font-size: 13px; font-weight: 700;
+  border: 1px solid rgba(237, 232, 225, 0.35);
+}
+.qf-ok-steps p { margin: 4px 0 0; font-size: 16px; line-height: 1.5; color: rgba(237, 232, 225, 0.72); }
+.qf-ok-steps b { color: #EDE8E1; font-weight: 700; }
+.qf-ok-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; padding-top: 26px; border-top: 1px solid rgba(237, 232, 225, 0.12); }
+.qf-ok-link { font-size: 15px; color: #EDE8E1; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(237, 232, 225, 0.4); }
 @media (max-width: 768px) {
   .qf-row { grid-template-columns: 1fr; }
   .qf-chips span { padding: 10px 14px; font-size: 14px; }
   .qf-actions .qf-submit { width: 100%; text-align: center; }
+  .qf-ok { padding: 28px 20px; }
+  .qf-ok-wa { width: 100%; text-align: center; box-sizing: border-box; }
 }
 </style>
 
@@ -1281,14 +1320,22 @@ a.artists-link:focus-visible { outline: 2px solid var(--rojo); outline-offset: 6
             date: val('fecha'),
             capacity: val('aforo'),
             budget: val('presupuesto'),
-            consulta: 'Enviado desde el formulario corto de la home.',
+            source: 'home',
             website: val('website')
           })
         });
         if (!res.ok) throw new Error('HTTP ' + res.status);
         track('generate_lead', { method: 'form_corto', page_path: location.pathname, client_type: tipo || 'no indicado' });
+        var first = nombre.split(/\s+/)[0];
+        document.getElementById('qfOkName').textContent = ', ' + first;
+        var wa = document.getElementById('qfOkWa');
+        if (wa) wa.href += '?text=' + encodeURIComponent('Hola, soy ' + first + '. Acabo de pedir presupuesto en la web' + (val('fecha') ? ' para ' + val('fecha') : '') + '.');
+        var intro = document.getElementById('qfIntro');
+        if (intro) intro.hidden = true;
         form.hidden = true;
         ok.hidden = false;
+        ok.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+        ok.focus({ preventScroll: true });
       } catch (x) {
         err.textContent = 'No se ha podido enviar. Prueba otra vez en unos segundos o escríbenos por WhatsApp.';
         btn.disabled = false;

@@ -2418,3 +2418,7 @@
   background-image: radial-gradient(45% 60% at 50% 45%, rgba(170, 38, 26, 0.26), rgba(120, 24, 16, 0.07) 55%, transparent 80%) !important;
   border-top-color: rgba(184, 50, 42, 0.35) !important;
 }
+
+/* 20/12: el atributo hidden siempre oculta, aunque la clase ponga display:flex/grid
+   (si no, el formulario seguía visible y el «Recibido» salía debajo). */
+[hidden] { display: none !important; }
