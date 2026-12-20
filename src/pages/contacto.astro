@@ -17,7 +17,7 @@ const budgets = ["Menos de 1.000 €", "1.000–3.000 €", "3.000–10.000 €"
 
 <Layout
   title={`Contacto | ${SITE.name} — Hablemos de tu evento`}
-  description="Cuéntanos tu evento y te respondemos en menos de 24h. Productora de eventos en Jaén para ayuntamientos, salas, promotores y marcas. También alquiler de sonido e iluminación."
+  description="Cuéntanos tu evento y te respondemos en menos de 24 h. Productora de eventos en Jaén para ayuntamientos, salas, promotores y marcas. También alquiler de sonido e iluminación."
   canonical={absUrl("/contacto")}
 >
 
@@ -47,7 +47,7 @@ const budgets = ["Menos de 1.000 €", "1.000–3.000 €", "3.000–10.000 €"
   <section class="ct-hero">
     <p class="ct-eyebrow">CONTACTO</p>
     <h1 class="ct-title">Hablemos de<br/>tu evento</h1>
-    <p class="ct-sub">Cuéntanos qué evento tienes en mente, o solo qué técnica necesitas. Te respondemos en menos de 24h.</p>
+    <p class="ct-sub">Cuéntanos qué evento tienes en mente, o solo qué técnica necesitas. Te respondemos en menos de 24 h.</p>
     <p class="ct-artists">¿Eres artista y buscas fechas? <a href="/artistas#propuesta">Mándanos tu propuesta aquí</a>.</p>
     <p class="ct-direct">
       <span class="ct-direct-label">¿Prefieres escribir directo?</span>
@@ -82,11 +82,10 @@ const budgets = ["Menos de 1.000 €", "1.000–3.000 €", "3.000–10.000 €"
           {clientTypes.map((c) => <option value={c.value}>{c.label}</option>)}
         </select>
       </div>
-      <p class="ct-artist-hint">¿Eres artista y buscas fechas? Usa el <a href="/artistas#propuesta">formulario de artistas</a>.</p>
 
       <div class="ct-field">
         <label for="ctEvento">Tipo de evento</label>
-        <input id="ctEvento" name="evento" type="text" autocomplete="off" placeholder="Fiestas patronales, concierto, gala, solo sonido e iluminación…"/>
+        <input id="ctEvento" name="evento" type="text" autocomplete="off" placeholder="Fiestas, concierto, gala, solo técnica…"/>
       </div>
 
       <div class="ct-row">
@@ -260,8 +259,6 @@ const budgets = ["Menos de 1.000 €", "1.000–3.000 €", "3.000–10.000 €"
 </script>
 
 <style>
-  .ct-artist-hint { margin: -6px 0 18px; font-size: 14px; color: rgba(237, 232, 225,.55); }
-  .ct-artist-hint a { color: rgba(237, 232, 225,.85); text-underline-offset: 3px; }
   body { background: #0F0C0A !important; color: #EDE8E1; }
 
   .ct-page {

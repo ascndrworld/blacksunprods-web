@@ -227,7 +227,7 @@ const pasos = [
 
   <section class="st-cta">
     <h2>¿Te montamos<br/>el rider?</h2>
-    <p>Dinos qué evento es, dónde y para cuánta gente. Te respondemos en menos de 24h.</p>
+    <p>Dinos qué evento es, dónde y para cuánta gente. Te respondemos en menos de 24 h.</p>
     <a class="st-btn st-btn--solid" href="/contacto?evento=Sonido%20e%20iluminaci%C3%B3n">Pedir presupuesto</a>
   </section>
 
@@ -247,7 +247,8 @@ const pasos = [
      crece con él (min-height, no height) en vez de meterse bajo el logo. */
   .st-hero-content { position: relative; padding: clamp(112px, 15vh, 160px) clamp(20px, 5vw, 88px) clamp(48px, 9vh, 96px); max-width: 980px; }
   .st-h1 { margin: 0; font: inherit; }
-  .st-eyebrow { display: block; font-size: 11px; letter-spacing: .3em; text-transform: uppercase; color: rgba(237, 232, 225,.75); margin: 0 0 22px; }
+  .st-eyebrow { display: block; font-size: 11px; letter-spacing: .3em; line-height: 1.7; text-wrap: balance; text-transform: uppercase; color: rgba(237, 232, 225,.75); margin: 0 0 22px; }
+  @media (max-width: 480px) { .st-eyebrow { letter-spacing: .2em; } }
   /* Máximo 96px (no 116): "solo la técnica," a 116px no cabía en el contenedor
      y partía en dos, convirtiendo el titular de 3 líneas en 5. */
   .st-title { display: block; font-size: clamp(44px, 6.7vw, 96px); font-weight: 800; letter-spacing: -.045em; line-height: .95; margin: 0 0 28px; text-wrap: balance; }

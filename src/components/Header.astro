@@ -18,7 +18,7 @@ import { SITE } from "../config/site.mjs";
 <nav class="site-menu" id="siteMenu" aria-hidden="true">
   <button class="site-menu-close" id="siteMenuClose" aria-label="Cerrar menú">✕</button>
   <ul class="site-menu-links">
-    <li><a href="/">Home</a></li>
+    <li><a href="/">Inicio</a></li>
     <li><a href="/proyectos">Proyectos</a></li>
     <li><a href="/agenda">Agenda</a></li>
     <li><a href="/ayuntamientos">Ayuntamientos</a></li>
@@ -50,6 +50,13 @@ import { SITE } from "../config/site.mjs";
       document.body.style.overflow = open ? 'hidden' : '';
     }
     function toggleMenu() { setMenu(!menu.classList.contains('open')); }
+
+    // Marca la página actual en el menú (subrayado rojo en móvil).
+    var here = location.pathname.replace(/\/$/, '') || '/';
+    if (menu) [].forEach.call(menu.querySelectorAll('.site-menu-links a'), function (a) {
+      var path = a.getAttribute('href').replace(/\/$/, '') || '/';
+      if (path === here || (path !== '/' && here.indexOf(path + '/') === 0)) a.setAttribute('aria-current', 'page');
+    });
 
     if (btn) btn.addEventListener('click', toggleMenu);
     if (closeBtn) closeBtn.addEventListener('click', function() { setMenu(false); });
@@ -266,6 +273,15 @@ import { SITE } from "../config/site.mjs";
   }
   .site-menu-socials a:hover { color: rgba(237, 232, 225,0.7); }
   .site-menu-dot { color: rgba(237, 232, 225,0.2); font-size: 9px; }
+
+  /* Pantallas táctiles: sin hover, los enlaces grises parecían desactivados.
+     Aquí van en crema y solo la página actual lleva el subrayado (en rojo). */
+  @media (hover: none) {
+    .site-menu-links li a { color: #EDE8E1; text-decoration-color: transparent; }
+    .site-menu-links li a[aria-current="page"] { text-decoration-color: var(--rojo, #B8322A); }
+    .site-menu-links li a:active { color: rgba(237, 232, 225, 0.6); }
+    .site-menu-socials a { font-size: 13px; padding: 12px 6px; color: rgba(237, 232, 225, 0.6); }
+  }
 
   /* Tablet — la hamburguesa ya está centrada vertical (top:50% + translateY) */
   @media (max-width: 768px) {

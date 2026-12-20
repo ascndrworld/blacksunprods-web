@@ -188,7 +188,7 @@ const ARTISTS = [
   <section class="stats" aria-label={`${SITE.name} en cifras`}>
     <ul class="stats-list">
       {stats.map((s) => (
-        <li class="stats-item" data-reveal>
+        <li class="stats-item">
           <span class="stats-num">{s.num}</span>
           <span class="stats-label">{s.label}</span>
         </li>
@@ -444,7 +444,7 @@ const ARTISTS = [
       </ol>
       <div class="qf-ok-actions">
         {hasWhatsapp() && (
-          <a class="cta-btn qf-ok-wa" id="qfOkWa" href={`https://wa.me/${SITE.whatsapp}`} target="_blank" rel="noopener" data-cta="ok_whatsapp">¿Corre prisa? Escríbenos por WhatsApp</a>
+          <a class="cta-btn qf-ok-wa" id="qfOkWa" href={`https://wa.me/${SITE.whatsapp}`} target="_blank" rel="noopener" data-cta="ok_whatsapp">Adelántalo por WhatsApp</a>
         )}
         <a class="qf-ok-link" href="/proyectos" data-cta="ok_proyectos">Mientras, mira nuestros proyectos</a>
       </div>
@@ -480,17 +480,13 @@ const ARTISTS = [
       <span>·</span>
       <a href="/agenda">Agenda</a>
       <span>·</span>
-      <a href="/ayuntamientos">Ayuntamientos</a>
-      <span>·</span>
       <a href="/artistas">Artistas</a>
       <span>·</span>
-      <a href="/terminos">Términos</a>
-      <span>·</span>
-      <a href="/privacidad">Privacidad</a>
+      <a href="/ayuntamientos">Ayuntamientos</a>
       <span>·</span>
       <a href="/contacto">Contacto</a>
     </nav>
-    <p class="hs-footer-copy">© {SITE.name} {year}</p>
+    <p class="hs-footer-copy">© {SITE.name} {year}<span class="hs-footer-sep"> · </span><span class="hs-footer-legal"><a href="/privacidad">Privacidad</a> · <a href="/terminos">Términos</a></span></p>
   </footer>
 
 
@@ -587,9 +583,9 @@ img, video {
   .stats-item:first-child { padding-left: clamp(24px, 5vw, 88px); }
 }
 @media (max-width: 768px) {
-  .stats-item { padding: 26px 12px; }
+  .stats-item { padding: 26px 10px 26px 14px; gap: 8px; }
   .stats-item:first-child { padding-left: 24px; }
-  .stats-num { font-size: clamp(24px, 7vw, 36px); }
+  .stats-num { font-size: clamp(22px, 6.2vw, 34px); letter-spacing: -0.04em; }
   .stats-label { font-size: 12.5px; }
 }
 
@@ -978,6 +974,7 @@ a.artists-link:focus-visible { outline: 2px solid var(--rojo); outline-offset: 6
 /* ── MÓVIL: margen lateral único de 24px ── */
 @media (max-width: 768px) {
   .works-head, .cta, .tst, .proc { padding-inline: 24px; }
+  .cta { padding-bottom: 64px; }
   .svc-head, .svc-row, .svc-artists { padding-inline: 24px; }
 }
 
@@ -1031,6 +1028,7 @@ a.artists-link:focus-visible { outline: 2px solid var(--rojo); outline-offset: 6
 }
 .qf-q { border: 0; margin: 0; padding: 0; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
 .qf-label { padding: 0; font-size: 16px; font-weight: 700; letter-spacing: -0.01em; color: #EDE8E1; }
+.qf-q > legend { margin-bottom: 12px; }
 .qf-opt { font-weight: 400; color: rgba(237, 232, 225, 0.5); }
 .qf-chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .qf-chips label { position: relative; cursor: pointer; }
@@ -1124,6 +1122,9 @@ a.artists-link:focus-visible { outline: 2px solid var(--rojo); outline-offset: 6
     cursor: pointer;
     transition: background 0.2s ease, transform 0.2s cubic-bezier(0.23, 1, 0.32, 1);
   }
+  /* Zona táctil de 44px alrededor de un punto de 7px */
+  .tst-dot { position: relative; }
+  .tst-dot::before { content: ""; position: absolute; inset: -18px -9px; }
   .tst-dot[aria-selected="true"] {
     background: #EDE8E1;
     transform: scale(1.3);

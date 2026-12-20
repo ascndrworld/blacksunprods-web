@@ -18,7 +18,18 @@ const text = encodeURIComponent("Hola, escribo desde la web de Black Sun Prods."
   (function () {
     var b = document.getElementById("waf");
     if (!b) return;
-    function check() { b.classList.toggle("is-on", window.scrollY > window.innerHeight * 0.6); }
+    // Se aparta cuando hay en pantalla un formulario, su mensaje de enviado
+    // o el pie: ahí ya hay botones de contacto y el círculo los tapaba.
+    var cover = 0;
+    function check() { b.classList.toggle("is-on", window.scrollY > window.innerHeight * 0.6 && cover === 0); }
+    if ("IntersectionObserver" in window) {
+      var seen = new Set();
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) { if (e.isIntersecting) seen.add(e.target); else seen.delete(e.target); });
+        cover = seen.size; check();
+      });
+      document.querySelectorAll("form, .qf-ok, .ct-success, .ar-success, footer").forEach(function (el) { io.observe(el); });
+    }
     window.addEventListener("scroll", check, { passive: true });
     check();
   })();

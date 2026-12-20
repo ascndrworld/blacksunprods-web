@@ -48,8 +48,11 @@ const year = new Date().getFullYear();
      quedaban sueltos al saltar de línea */
   @media (max-width: 600px) {
     .sf { padding: 56px 24px 36px; }
-    .sf-links { flex-direction: column; align-items: center; gap: 16px; margin-bottom: 28px; }
+    .sf-links { flex-direction: column; align-items: center; gap: 0; margin-bottom: 24px; font-size: 12px; }
+    /* Cada enlace con ~40px de alto: fácil de tocar sin acertar en el de al lado */
+    .sf-links a { display: block; padding: 12px 16px; }
     .sf-sep { display: none; }
-    .sf-legal { flex-direction: row; gap: 24px; margin-bottom: 14px; }
+    .sf-legal { flex-direction: row; gap: 8px; margin-bottom: 10px; font-size: 11px; }
+    .sf-copy { font-size: 11px; color: rgba(237, 232, 225,0.4); }
   }
 </style>
