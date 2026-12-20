@@ -1,7 +1,7 @@
 ---
 import Layout from "../layouts/Layout.astro";
 import SiteFooter from "../components/SiteFooter.astro";
-import SITE, { LEGAL_UPDATED, hasLegalOwner } from "../config/site.mjs";
+import SITE, { PRIVACY_UPDATED, hasLegalOwner } from "../config/site.mjs";
 ---
 <Layout
   title="Política de Privacidad | Black Sun Prods"
@@ -14,7 +14,7 @@ import SITE, { LEGAL_UPDATED, hasLegalOwner } from "../config/site.mjs";
     <header>
       <span class="legal-kicker">Legal</span>
       <h1 class="legal-title">Política de privacidad</h1>
-      <p class="legal-updated">Última actualización: {LEGAL_UPDATED}</p>
+      <p class="legal-updated">Última actualización: {PRIVACY_UPDATED}</p>
     </header>
 
     <section class="legal-section">
@@ -36,7 +36,7 @@ import SITE, { LEGAL_UPDATED, hasLegalOwner } from "../config/site.mjs";
           <li>Comunicaciones comerciales relacionadas con nuestros servicios</li>
         </ul></td></tr>
         <tr><th scope="row">Base legal</th><td>Consentimiento expreso e interés legítimo</td></tr>
-        <tr><th scope="row">Destinatarios</th><td>Los datos no se ceden a terceros, salvo obligación legal</td></tr>
+        <tr><th scope="row">Destinatarios</th><td>No cedemos tus datos a terceros, salvo obligación legal. Sí los tratan, por cuenta nuestra, los proveedores que hacen funcionar la web y los formularios (ver «Proveedores que tratan tus datos»)</td></tr>
         <tr><th scope="row">Derechos</th><td>Acceso, rectificación y supresión de datos, así como otros derechos descritos en la información adicional</td></tr>
       </table>
     </section>
@@ -53,8 +53,37 @@ import SITE, { LEGAL_UPDATED, hasLegalOwner } from "../config/site.mjs";
     </section>
 
     <section class="legal-section">
+      <h2>Qué datos recogemos en los formularios</h2>
+      <ul>
+        <li><strong>Formulario de presupuesto y de contacto:</strong> nombre, email, teléfono (opcional), quién eres (ayuntamiento, sala, empresa…), tipo de evento, lugar, fecha aproximada, número de personas, presupuesto orientativo y lo que nos cuentes en el mensaje.</li>
+        <li><strong>Formulario de artistas:</strong> nombre, nombre artístico, email, teléfono, estilo, desde dónde os movéis, caché, condiciones técnicas, enlaces a vídeos o redes y la confirmación de que eres mayor de edad y aceptas nuestras condiciones.</li>
+      </ul>
+      <p>Usamos estos datos para responderte, preparar un presupuesto o, en el caso de los artistas, tenerte en nuestro catálogo y proponerte fechas. Al enviar el formulario te mandamos un correo automático de confirmación.</p>
+    </section>
+
+    <section class="legal-section">
+      <h2>Proveedores que tratan tus datos</h2>
+      <p>Para que la web y los formularios funcionen trabajamos con estos proveedores. Actúan como encargados del tratamiento: solo usan los datos para prestarnos su servicio y siguiendo nuestras instrucciones.</p>
+      <table class="legal-table">
+        <tr><th scope="row">Vercel</th><td>Alojamiento de la web y funcionamiento de los formularios (Vercel Inc.).</td></tr>
+        <tr><th scope="row">Resend</th><td>Envío de los correos de aviso y de la respuesta automática que recibes al escribirnos (Resend, Inc.).</td></tr>
+        <tr><th scope="row">Correo electrónico</th><td>Recepción y respuesta de los mensajes en nuestras cuentas de correo (Hostinger International Ltd. y Google Ireland Ltd.).</td></tr>
+        <tr><th scope="row">Airtable y Notion</th><td>Registro y seguimiento de las solicitudes que recibimos, como agenda de contactos interna (Formagrid Inc., que opera Airtable, y Notion Labs, Inc.).</td></tr>
+        <tr><th scope="row">Telegram</th><td>Aviso interno instantáneo cuando llega una solicitud nueva (Telegram Messenger).</td></tr>
+        <tr><th scope="row">Google y Meta</th><td>Medición de visitas y de campañas, solo si aceptas las cookies (ver «Política de cookies»).</td></tr>
+      </table>
+      <p>Algunos de estos proveedores pueden tratar datos fuera del Espacio Económico Europeo, sobre todo en Estados Unidos. En esos casos la transferencia se ampara en las garantías que exige el RGPD: el Marco de Privacidad de Datos UE-EE. UU. o las cláusulas contractuales tipo aprobadas por la Comisión Europea.</p>
+      <p>La venta de entradas de nuestros eventos se hace a través de Fourvenues. Cuando compras una entrada, Fourvenues trata tus datos según su propia política de privacidad.</p>
+    </section>
+
+    <section class="legal-section">
+      <h2>Cuánto tiempo guardamos tus datos</h2>
+      <p>Mientras dure la relación contigo y, después, el tiempo que exija la ley (por ejemplo, la normativa fiscal para presupuestos y facturas). Si tu solicitud no sigue adelante, borramos tus datos como máximo dos años después del último contacto. Si eres artista, sigues en nuestro catálogo hasta que nos pidas salir.</p>
+    </section>
+
+    <section class="legal-section">
       <h2>Tus derechos</h2>
-      <p>Puedes ejercer en cualquier momento tus derechos de acceso, rectificación, supresión, oposición, limitación del tratamiento y portabilidad contactando con nosotros o ante la <a href="https://www.aepd.es" target="_blank" rel="noopener">AEPD</a>.</p>
+      <p>Puedes ejercer en cualquier momento tus derechos de acceso, rectificación, supresión, oposición, limitación del tratamiento y portabilidad escribiendo a <a href={`mailto:${SITE.email}`}>{SITE.email}</a>. Si crees que no hemos tratado bien tus datos, puedes reclamar ante la <a href="https://www.aepd.es" target="_blank" rel="noopener">AEPD</a>.</p>
     </section>
 
     <section class="legal-section">

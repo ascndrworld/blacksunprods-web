@@ -174,5 +174,7 @@ export const absUrl = (path = "/") => `${SITE.url}${path}`;
 // Actualízala SOLO al tocar el contenido de /terminos o /privacidad.
 // La leen las dos páginas, así que no pueden quedarse desincronizadas.
 export const LEGAL_UPDATED = "septiembre 2026";
+// La política de privacidad se actualizó aparte (20/12/2026: proveedores que tratan los datos).
+export const PRIVACY_UPDATED = "diciembre 2026";
 
 export default SITE;
