@@ -242,17 +242,17 @@ const ARTISTS = [
     <a class="hs-work-item" href="/proyectos/bendito-castigo" data-reveal>
       <img class="hs-work-photo" src="/images/bendito-castigo/portada-beach-club-atardecer.webp" alt="Propuesta visual de Bendito Castigo: escenario con luna creciente al atardecer" loading="lazy" style="object-position: 70% 50%"/>
       <div class="hs-work-overlay">
-        <span class="hs-work-cat">Concepto propio · imagen de propuesta</span>
+        <span class="hs-work-cat">Concepto propio · Imagen de Propuesta</span>
         <h3 class="hs-work-name">Bendito Castigo</h3>
         <dl class="hs-work-facts">
           <div><dt>Vol. 01</dt><dd>próximamente</dd></div>
         </dl>
       </div>
     </a>
-    <a class="hs-work-item" href="/proyectos/conclave-x-la-caseta" data-reveal>
+    <a class="hs-work-item hs-work-item--halo" href="/proyectos/conclave-x-la-caseta" data-reveal>
       <img class="hs-work-photo" src="/images/navidad/caseta-municipal-los-villares-publico.webp" alt="DJ de espaldas frente al público en la caseta municipal de Los Villares" width="1800" height="2400" loading="lazy" style="object-position: 50% 62%"/>
       <div class="hs-work-overlay">
-        <span class="hs-work-cat">Con Cónclave · caseta municipal</span>
+        <span class="hs-work-cat">Con Cónclave · Caseta Municipal</span>
         <h3 class="hs-work-name">Nochebuena &amp; Nochevieja</h3>
         <dl class="hs-work-facts">
           <div><dt>3</dt><dd>temporadas (2024–2026)</dd></div>
@@ -606,6 +606,14 @@ img, video {
   align-items: flex-start;
   text-align: left;
   padding: clamp(20px, 2.4vw, 32px);
+}
+/* 20/12 móvil: halo negro a la izquierda, como el que trae la foto de Bendito Castigo */
+@media (max-width: 768px) {
+  .hs-works .hs-work-item--halo .hs-work-overlay {
+    background:
+      linear-gradient(to right, rgba(15, 12, 10, 0.92) 0%, rgba(15, 12, 10, 0.6) 30%, rgba(15, 12, 10, 0) 68%),
+      linear-gradient(to top, rgba(15, 12, 10, 0.88) 0%, rgba(15, 12, 10, 0.35) 45%, rgba(15, 12, 10, 0) 70%);
+  }
 }
 .hs-works .hs-work-cat { display: block; text-transform: none; letter-spacing: 0; font-size: 14px; color: rgba(237, 232, 225, 0.75); }
 .hs-works .hs-work-name { transform: none; font-size: clamp(26px, 2.6vw, 40px); letter-spacing: -0.02em; }

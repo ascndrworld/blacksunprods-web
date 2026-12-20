@@ -136,6 +136,10 @@ const canonical = absUrl("/proyectos/conclave-x-la-caseta");
   @media (max-width: 768px) {
     .cx-hero-video { display: block; position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
     .cx-hero-img { display: none; }
+    /* halo negro a la izquierda, como la portada de Bendito Castigo */
+    .cx-hero-overlay { background:
+      linear-gradient(to right, rgba(15, 12, 10, .92) 0%, rgba(15, 12, 10, .6) 30%, rgba(15, 12, 10, 0) 68%),
+      linear-gradient(180deg, rgba(15, 12, 10,.45) 0%, rgba(15, 12, 10,.15) 40%, rgba(15, 12, 10,.85) 100%); }
   }
 
   @media (max-width: 900px) {
