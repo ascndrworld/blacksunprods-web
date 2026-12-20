@@ -74,7 +74,7 @@ const ARTISTS = [
     disablepictureinpicture
     disableremoteplayback
     aria-hidden="true"
-    poster="/video/hero-hf5-poster.webp?v=2"></video>
+    poster="/video/hero-hf5-poster.webp?v=3"></video>
   <!-- Aftermovie Halloween Fest V (12 s, desde 18,12 s: el 18,0 es un fotograma en negativo).
        La fuente (vertical en móvil / apaisada) la pone el script de abajo. -->
   <div class="home-video-overlay" aria-hidden="true"></div>
@@ -92,8 +92,8 @@ const ARTISTS = [
       // 2º la versión: vertical en móvil. Se elige aquí y no con <source media>,
       // que Safari en iPhone no siempre resolvía.
       var movil = window.matchMedia('(max-width: 768px)').matches;
-      v.poster = movil ? '/video/hero-hf5-poster-movil.webp?v=2' : '/video/hero-hf5-poster.webp?v=2';
-      v.src = movil ? '/video/hero-hf5-movil.mp4?v=2' : '/video/hero-hf5.mp4?v=2';
+      v.poster = movil ? '/video/hero-hf5-poster-movil.webp?v=3' : '/video/hero-hf5-poster.webp?v=3';
+      v.src = movil ? '/video/hero-hf5-movil.mp4?v=3' : '/video/hero-hf5.mp4?v=3';
       function tryPlay() {
         if (!v.paused) return;
         try {
@@ -130,7 +130,7 @@ const ARTISTS = [
       <span class="home-hero-kicker">Productora de eventos en Jaén</span>
       <span class="home-hero-title">Del concepto<br/>a la multitud<span class="punto">.</span></span>
     </h1>
-    <p class="home-hero-sub">Fiestas, festivales y noches para ayuntamientos, salas y marcas. Lo producimos de principio a fin.</p>
+    <p class="home-hero-sub">Tú pones la fecha.<br/>Nosotros llenamos la noche.</p>
     <div class="home-hero-actions">
       <a class="home-hero-btn home-hero-btn--primary" href="#presupuesto" data-cta="hero_presupuesto">Pedir presupuesto</a>
       <a class="home-hero-btn" href="/proyectos" data-cta="hero_proyectos">Ver proyectos</a>
@@ -228,8 +228,8 @@ const ARTISTS = [
     <h2 class="svc-title">Proyectos</h2>
   </div>
   <section class="hs-works">
-    <a class="hs-work-item hs-work-item--halo" href="/proyectos/halloween-fest" style="--halo: 38, 13, 4" data-reveal>
-      <img class="hs-work-photo" src="/images/halloween-fest/escenario-truss-pantalla-led.webp" alt="Escenario de Halloween Fest con DJ en cabina y el público delante, Los Villares" width="1443" height="2000" loading="lazy" style="object-position: 50% 50%"/>
+    <a class="hs-work-item" href="/proyectos/halloween-fest" data-reveal>
+      <img class="hs-work-photo" src="/images/halloween-fest/publico-globos-rojos.webp" alt="Grupo de chicas disfrazadas de blanco con globos rojos en Halloween Fest, Los Villares" width="1400" height="2125" loading="lazy" style="object-position: 50% 35%"/>
       <div class="hs-work-overlay">
         <span class="hs-work-cat">Producción completa · Los Villares</span>
         <h3 class="hs-work-name">Halloween Fest</h3>
@@ -239,7 +239,7 @@ const ARTISTS = [
         </dl>
       </div>
     </a>
-    <a class="hs-work-item hs-work-item--halo" href="/proyectos/bendito-castigo" style="--halo: 30, 14, 7" data-reveal>
+    <a class="hs-work-item" href="/proyectos/bendito-castigo" data-reveal>
       <img class="hs-work-photo" src="/images/bendito-castigo/portada-beach-club-atardecer.webp" alt="Propuesta visual de Bendito Castigo: escenario con luna creciente al atardecer" loading="lazy" style="object-position: 70% 50%"/>
       <div class="hs-work-overlay">
         <span class="hs-work-cat">Concepto propio · Imagen de Propuesta</span>
@@ -249,8 +249,8 @@ const ARTISTS = [
         </dl>
       </div>
     </a>
-    <a class="hs-work-item hs-work-item--halo" href="/proyectos/conclave-x-la-caseta" style="--halo: 36, 6, 10" data-reveal>
-      <img class="hs-work-photo" src="/images/navidad/caseta-municipal-los-villares-publico.webp" alt="DJ de espaldas frente al público en la caseta municipal de Los Villares" width="1800" height="2400" loading="lazy" style="object-position: 50% 62%"/>
+    <a class="hs-work-item" href="/proyectos/conclave-x-la-caseta" data-reveal>
+      <img class="hs-work-photo" src="/images/navidad/nochevieja-caseta-llena-luces.webp" alt="Caseta municipal de Los Villares llena en Nochevieja, con cabezas móviles y rayos de luz sobre el público" width="1400" height="1866" loading="lazy" style="object-position: 50% 65%"/>
       <div class="hs-work-overlay">
         <span class="hs-work-cat">Con Cónclave · Caseta Municipal</span>
         <h3 class="hs-work-name">Nochebuena &amp; Nochevieja</h3>
@@ -261,17 +261,6 @@ const ARTISTS = [
       </div>
     </a>
   </section>
-  <script is:inline>
-    // Luz de sala en móvil: la tarjeta que cruza el centro de la pantalla se enciende
-    (function () {
-      if (!('IntersectionObserver' in window) || !matchMedia('(max-width: 768px)').matches) return;
-      var cards = document.querySelectorAll('.hs-work-item--halo');
-      var io = new IntersectionObserver(function (entries) {
-        entries.forEach(function (e) { e.target.classList.toggle('is-lit', e.isIntersecting); });
-      }, { rootMargin: '-38% 0px -38% 0px' });
-      cards.forEach(function (c) { io.observe(c); });
-    })();
-  </script>
 
   <!-- ════ QUÉ PRODUCIMOS (20/12: une «Servicios» y «Para quién», que se repetían) ════ -->
   <section class="svc" id="servicios">
@@ -617,27 +606,6 @@ img, video {
   align-items: flex-start;
   text-align: left;
   padding: clamp(20px, 2.4vw, 32px);
-}
-/* 20/12 móvil: halo a la izquierda con el color de cada evento (--halo, en RGB)
-   y «luz de sala»: al llegar la tarjeta al centro de la pantalla, el halo se retira y la foto se enciende */
-@media (max-width: 768px) {
-  .hs-works .hs-work-item--halo::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    pointer-events: none;
-    background: linear-gradient(to right, rgba(var(--halo), 1) 0%, rgba(var(--halo), 0.9) 22%, rgba(var(--halo), 0.55) 45%, rgba(var(--halo), 0) 72%);
-    transition: opacity 1.4s ease;
-  }
-  .hs-works .hs-work-item--halo .hs-work-overlay { z-index: 2; }
-  .hs-works .hs-work-item--halo .hs-work-photo { transition: filter 1.4s ease; }
-  .hs-works .hs-work-item--halo.is-lit::before { opacity: 0.72; }
-  .hs-works .hs-work-item--halo.is-lit .hs-work-photo { filter: saturate(0.96) brightness(0.88); }
-}
-@media (max-width: 768px) and (prefers-reduced-motion: reduce) {
-  .hs-works .hs-work-item--halo::before,
-  .hs-works .hs-work-item--halo .hs-work-photo { transition: none; }
 }
 .hs-works .hs-work-cat { display: block; text-transform: none; letter-spacing: 0; font-size: 14px; color: rgba(237, 232, 225, 0.75); }
 .hs-works .hs-work-name { transform: none; font-size: clamp(26px, 2.6vw, 40px); letter-spacing: -0.02em; }
